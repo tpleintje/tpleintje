@@ -7,7 +7,7 @@ aanvang: "10"
 einduur: 12u
 locatie_naam: Buurthuis 't Pleintje, Sint-Baafsstraat
 prijs: € 10
-status: open
+status: volzet
 inschrijving: true
 inschrijving_binnenkort: false
 inschrijving_deadline: 12 december
