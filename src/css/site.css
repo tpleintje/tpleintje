@@ -326,6 +326,23 @@ h2 {
 }
 .event .datum .dag { font-size: 1.7rem; font-weight: 700; color: var(--roze-donker); }
 .event .datum .maand { font-size: 0.75rem; text-transform: uppercase; color: #888; }
+/* Lopende meerdaagse activiteit: "t/m" + einddatum, zelfde tegelbreedte */
+.event .datum.is-tm {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 4rem;
+  padding: 0.32rem 0.2rem 0.34rem;
+}
+.event .datum .tm {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--roze-donker);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+.event .datum.is-tm .dag { font-size: 1.45rem; line-height: 1.15; }
+.event .datum.is-tm .maand { line-height: 1.15; }
 .event .info h3 { font-size: 1rem; color: #222; margin-bottom: 0.2rem; }
 .event .info p { font-size: 0.85rem; color: #666; }
 .event .info .meer-info {
