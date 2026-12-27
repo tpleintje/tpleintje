@@ -110,11 +110,27 @@ title: "Buurtcomité 't Pleintje – Sint-Baafsstraat, 8200 Sint-Andries"
     <h2>Komende activiteiten</h2>
     <div class="kalender-lijst">
       {% for ev in collections.komende %}
+      {% set startIso = ev.data.datum | isoDag %}
+      {% set eindIso = ev.data.einddatum | isoDag %}
+      {% set isBereik = eindIso and eindIso > startIso %}
       <a class="event{% if ev.data.status == 'geannuleerd' %} is-geannuleerd{% endif %}" href="{{ ev.url }}">
+        {% if isBereik %}
+        <div class="datum{% if vandaagIso >= startIso %} is-tm{% endif %}" data-kalender-bereik data-start="{{ startIso }}" data-start-dag="{{ ev.data.datum | dag }}" data-start-maand="{{ ev.data.datum | maandKort }}" data-eind-dag="{{ ev.data.einddatum | dag }}" data-eind-maand="{{ ev.data.einddatum | maandKort }}">
+          {% if vandaagIso >= startIso %}
+          <div class="tm">t/m</div>
+          <div class="dag">{{ ev.data.einddatum | dag }}</div>
+          <div class="maand">{{ ev.data.einddatum | maandKort }}</div>
+          {% else %}
+          <div class="dag">{{ ev.data.datum | dag }}</div>
+          <div class="maand">{{ ev.data.datum | maandKort }}</div>
+          {% endif %}
+        </div>
+        {% else %}
         <div class="datum">
           <div class="dag">{{ ev.data.datum | dagTegel(ev.data.einddatum) }}</div>
           <div class="maand">{{ ev.data.datum | maandKort }}</div>
         </div>
+        {% endif %}
         <div class="info">
           <h3>{{ ev.data.titel }}{% if ev.data.status == 'volzet' %}<span class="status-label status-volzet">Volzet</span>{% elif ev.data.status == 'geannuleerd' %}<span class="status-label status-geannuleerd">Geannuleerd</span>{% endif %}</h3>
           <p>{{ ev.data.aanvang }}{% if ev.data.einduur %} – {{ ev.data.einduur }}{% endif %}{% if ev.data.locatie_naam %} &middot; {{ ev.data.locatie_naam }}{% endif %}</p>
@@ -139,6 +155,35 @@ title: "Buurtcomité 't Pleintje – Sint-Baafsstraat, 8200 Sint-Andries"
     </p>
   </div>
 </section>
+
+<script>
+  // Meerdaagse activiteiten: vanaf de startdag "t/m <einddatum>" tonen,
+  // ook als de dagelijkse herbouw nog niet gedraaid heeft.
+  (function () {
+    var tegels = document.querySelectorAll("[data-kalender-bereik]");
+    if (!tegels.length) return;
+    var vandaag = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Brussels",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+    [].forEach.call(tegels, function (tegel) {
+      var start = tegel.getAttribute("data-start");
+      var lopend = vandaag >= start;
+      tegel.classList.toggle("is-tm", lopend);
+      if (lopend) {
+        tegel.innerHTML = '<div class="tm">t/m</div><div class="dag">' +
+          tegel.getAttribute("data-eind-dag") + '</div><div class="maand">' +
+          tegel.getAttribute("data-eind-maand") + "</div>";
+      } else {
+        tegel.innerHTML = '<div class="dag">' +
+          tegel.getAttribute("data-start-dag") + '</div><div class="maand">' +
+          tegel.getAttribute("data-start-maand") + "</div>";
+      }
+    });
+  })();
+</script>
 
 <section id="contact">
   <div class="container">

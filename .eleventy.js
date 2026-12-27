@@ -25,6 +25,23 @@ function einde(ev) {
   return ev.data.einddatum ? new Date(ev.data.einddatum) : new Date(ev.data.datum);
 }
 
+// Kalenderdag in België (YYYY-MM-DD), zodat de tegel op de startdag zelf omschakelt.
+function vandaagIso() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Brussels",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+}
+
+function isoDag(date) {
+  if (date === undefined || date === null || date === "") return "";
+  const x = d(date);
+  if (Number.isNaN(x.getTime())) return "";
+  return x.toISOString().slice(0, 10);
+}
+
 const fs = require("fs");
 const path = require("path");
 const { EleventyHtmlBasePlugin } = require("@11ty/eleventy");
@@ -102,6 +119,8 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addGlobalData("categorieen", CATEGORIEEN);
   // Huidig jaar bij elke build (voor de footer-copyright).
   eleventyConfig.addGlobalData("huidigJaar", () => new Date().getFullYear());
+  // Huidige Belgische kalenderdag bij elke build (kalendertegel voor meerdaagse events).
+  eleventyConfig.addGlobalData("vandaagIso", vandaagIso);
   eleventyConfig.addGlobalData("sfeerbeelden", sfeerbeeldenData);
   eleventyConfig.addWatchTarget("images/sfeer");
 
@@ -109,6 +128,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("weekdag", (date) => WEEKDAGEN[d(date).getUTCDay()]);
   eleventyConfig.addFilter("dag", (date) => d(date).getUTCDate());
   eleventyConfig.addFilter("maandKort", (date) => MAANDEN_KORT[d(date).getUTCMonth()]);
+  eleventyConfig.addFilter("isoDag", isoDag);
   eleventyConfig.addFilter("datumLang", (date) => {
     const x = d(date);
     return `${x.getUTCDate()} ${MAANDEN[x.getUTCMonth()]} ${x.getUTCFullYear()}`;
